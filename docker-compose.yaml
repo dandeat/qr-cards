@@ -1,0 +1,15 @@
+version: "3"
+services:
+  qr:
+    build: .
+    container_name: qr-cards
+    ports:
+      - "8080:8080"
+    environment:
+      - STATIC_DIR=/web
+      - DATA_PATH=/data/qr-cards.json
+      - ADDR=:8080
+    volumes:
+      - ./data:/data
+      - ./web:/web
+    restart: unless-stopped

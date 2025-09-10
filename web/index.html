@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ONEERP • QR Card Manager</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <style>
+    :root {
+      --bg1: #0f172a;
+      --bg2: #1e293b;
+      --muted: #94a3b8;
+      --ink: #e2e8f0;
+      --glass: #ffffff10;
+      --glass-b: #ffffff25;
+      --good: #10b981;
+      --bad: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box
+    }
+
+    body {
+      margin: 0;
+      background: linear-gradient(135deg, var(--bg1), var(--bg2));
+      color: var(--ink);
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: auto;
+      padding: 16px
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap
+    }
+
+    .h1 {
+      font-weight: 800;
+      font-size: 1.4rem;
+      display: flex;
+      gap: 10px;
+      align-items: center
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 3fr 2fr;
+      gap: 16px
+    }
+
+    @media (max-width: 1000px) {
+      .grid {
+        grid-template-columns: 1fr
+      }
+    }
+
+    .card {
+      background: var(--glass);
+      border: 1px solid var(--glass-b);
+      border-radius: 16px;
+      padding: 12px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, .35)
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin: 12px 0
+    }
+
+    .search {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid var(--glass-b);
+      background: rgba(255, 255, 255, .06);
+      padding: 8px 12px;
+      border-radius: 10px
+    }
+
+    .search input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: #fff;
+      font: inherit
+    }
+
+    .btn {
+      background: #111827;
+      color: #e5e7eb;
+      border: 1px solid var(--glass-b);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-weight: 600;
+      cursor: pointer
+    }
+
+    .btn:hover {
+      background: #0b1220
+    }
+
+    .btn.good {
+      background: var(--good);
+      border-color: transparent
+    }
+
+    .btn.bad {
+      background: var(--bad);
+      border-color: transparent
+    }
+
+    .pill {
+      background: rgba(255, 255, 255, .08);
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--glass-b)
+    }
+
+    table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0 8px
+    }
+
+    thead th {
+      text-align: left;
+      font-size: .85rem;
+      color: var(--muted);
+      font-weight: 600;
+      padding: 0 8px
+    }
+
+    tbody tr {
+      background: #0b1220;
+      border: 1px solid #223046;
+      border-radius: 12px
+    }
+
+    tbody td {
+      padding: 10px 8px;
+      vertical-align: middle
+    }
+
+    .row-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: flex-end
+    }
+
+    .preview {
+      background: #fff;
+      color: #0f172a;
+      border-radius: 14px;
+      padding: 14px
+    }
+
+    .avatar {
+      width: 72px;
+      height: 72px;
+      border-radius: 12px;
+      object-fit: cover;
+      background: #e5e7eb
+    }
+
+    .links a {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #f8fafc;
+      color: #0f172a;
+      text-decoration: none;
+      padding: 10px 12px;
+      border-radius: 10px;
+      margin-top: 8px;
+      border: 1px solid #e5e7eb
+    }
+
+    .meta {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 10px
+    }
+
+    .tag {
+      background: #0b1220;
+      color: #cbd5e1;
+      border: 1px solid #334155;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: .85rem
+    }
+
+    .qr {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      margin-top: 10px;
+      flex-wrap: wrap
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 16px;
+      right: 16px;
+      background: #0b1220;
+      color: #e5e7eb;
+      padding: 10px 14px;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      opacity: 0;
+      transform: translateY(6px);
+      transition: .2s
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0)
+    }
+
+    /* Modal */
+    dialog {
+      border: none;
+      padding: 0;
+      background: transparent
+    }
+
+    .modal {
+      background: #0b1220;
+      border: 1px solid #334155;
+      border-radius: 14px;
+      width: min(820px, 96vw);
+      color: #e5e7eb
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      border-bottom: 1px solid #334155
+    }
+
+    .modal-body {
+      padding: 12px 14px;
+      display: grid;
+      gap: 12px
+    }
+
+    .modal-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px
+    }
+
+    @media (max-width: 720px) {
+      .modal-grid {
+        grid-template-columns: 1fr
+      }
+    }
+
+    .input {
+      width: 100%;
+      background: #111827;
+      color: #e5e7eb;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 9px 11px;
+      font: inherit
+    }
+
+    .links-grid {
+      display: grid;
+      gap: 8px
+    }
+
+    .link-row {
+      display: grid;
+      grid-template-columns: 1.3fr 2fr 1fr auto;
+      gap: 6px;
+      align-items: center
+    }
+
+    @media (max-width: 720px) {
+      .link-row {
+        grid-template-columns: 1fr
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="h1"><i class="fa-solid fa-qrcode"></i> ONEERP • QR Card Manager</div>
+      <span class="pill">/api/cards</span>
+    </div>
+
+    <div class="grid">
+      <!-- List -->
+      <section class="card">
+        <div class="toolbar">
+          <button class="btn" id="addBtn"><i class="fa-solid fa-plus"></i> Add</button>
+          <button class="btn" id="importBtn"><i class="fa-solid fa-file-import"></i> Import</button>
+          <button class="btn" id="exportBtn"><i class="fa-solid fa-file-export"></i> Export</button>
+          <div class="search"><i class="fa-solid fa-magnifying-glass"></i><input id="search"
+              placeholder="Search… (Ctrl+/)"></div>
+          <span class="pill">Rows: <b id="rowcount">0</b></span>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th style="width:44px">#</th>
+              <th>Key</th>
+              <th>Name</th>
+              <th>Role</th>
+              <th>Links</th>
+              <th style="width:260px">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </section>
+
+      <!-- Preview -->
+      <aside class="card">
+        <div class="h1" style="font-size:1.05rem; gap:8px">Selected</div>
+        <div class="preview">
+          <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap">
+            <img id="p_avatar" class="avatar" alt="avatar">
+            <div>
+              <div id="p_name" style="font-weight:800; font-size:1.1rem">—</div>
+              <div id="p_role" style="opacity:.8">—</div>
+            </div>
+          </div>
+          <div id="p_links" class="links" style="margin-top:8px"></div>
+          <div class="meta">
+            <div class="tag"><i class="fa-solid fa-id-badge"></i>&nbsp;<b>ID:</b>&nbsp;<span id="p_id">—</span></div>
+            <div class="tag"><i class="fa-solid fa-link"></i>&nbsp;<b>URL:</b>&nbsp;<span id="p_url">—</span></div>
+          </div>
+          <div class="qr">
+            <img id="p_qr" alt="QR" width="160" height="160"
+              style="background:#fff; border-radius:8px; border:1px solid #e5e7eb">
+            <div class="pill">/qr/&lt;id&gt;.png</div>
+          </div>
+          <div class="toolbar" style="margin-top:10px">
+            <button class="btn" id="openBtn"><i class="fa-solid fa-up-right-from-square"></i> Open</button>
+            <button class="btn" id="copyBtn"><i class="fa-regular fa-copy"></i> Copy URL</button>
+            <button class="btn" id="dlBtn"><i class="fa-solid fa-download"></i> Download QR</button>
+            <button class="btn" id="editBtn"><i class="fa-solid fa-pen"></i> Edit</button>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <!-- Edit Modal -->
+  <dialog id="dlg">
+    <div class="modal">
+      <div class="modal-head">
+        <div style="display:flex; gap:8px; align-items:center"><i class="fa-solid fa-pen"></i><b id="dlgTitle">Edit
+            Card</b></div>
+        <button class="btn" id="dlgClose"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-grid">
+          <div><label>Key</label><input class="input" id="f_key" placeholder="unique key or email"></div>
+          <div><label>Name</label><input class="input" id="f_name" placeholder="Full name"></div>
+          <div><label>Role</label><input class="input" id="f_role" placeholder="Role / Title"></div>
+          <div><label>Avatar (URL or Data URL)</label><input class="input" id="f_avatar"
+              placeholder="https://… or data:image/…"></div>
+        </div>
+        <!-- Link Manager -->
+        <div>
+          <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px">
+            <b>Links</b>
+            <button class="btn" id="addLink"><i class="fa-solid fa-plus"></i> Add link</button>
+          </div>
+          <div id="linksBox" class="links-grid"></div>
+          <template id="tplLinkRow">
+            <div class="link-row">
+              <input class="input link-label" placeholder="Label (e.g. LinkedIn)">
+              <input class="input link-href" placeholder="https://link">
+              <input class="input link-icon" placeholder="Icon class (e.g. fab fa-linkedin)">
+              <button class="btn bad link-del" type="button" title="Remove"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+          </template>
+        </div>
+      </div>
+      <div class="modal-head" style="border-top:1px solid #334155">
+        <button class="btn bad" id="deleteBtn"><i class="fa-solid fa-trash"></i> Delete</button>
+        <span style="flex:1"></span>
+        <button class="btn" id="cancelBtn">Cancel</button>
+        <button class="btn good" id="saveBtn"><i class="fa-solid fa-floppy-disk"></i> Save</button>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="/js/manager.js"></script>
+</body>
+
+</html>
